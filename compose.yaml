@@ -1,0 +1,36 @@
+services:
+  mjlab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mjlab-tutorial:latest
+    gpus: all
+    environment:
+      # Forward the host display so the native MuJoCo viewer can render
+      # into the host X server (which Sunshine then captures).
+      - DISPLAY=${DISPLAY:-:0}
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-}
+      - XDG_RUNTIME_DIR=/tmp/runtime
+      # Default rendering backend. Override per-command:
+      #   MUJOCO_GL=     -> use windowed GLFW viewer
+      #   MUJOCO_GL=egl  -> headless GPU rendering (default)
+      - MUJOCO_GL=${MUJOCO_GL:-egl}
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - NVIDIA_VISIBLE_DEVICES=all
+    volumes:
+      - .:/app
+      - uv-cache:/root/.cache/uv
+      # X11 socket + auth for native viewer
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XAUTHORITY:-/home/tokumasuzuki/.Xauthority}:/root/.Xauthority:ro
+    ports:
+      - "9876:9876"  # rerun gRPC
+      - "9090:9090"  # rerun web viewer
+    ipc: host
+    stdin_open: true
+    tty: true
+    working_dir: /app
+    command: bash
+
+volumes:
+  uv-cache:

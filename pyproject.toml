@@ -1,0 +1,19 @@
+[project]
+name = "mjlab-tutorial"
+version = "0.0.1"
+description = "Tutorial environment for mjlab on DGX Spark"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "mjlab",
+    "rerun-sdk>=0.21",
+]
+
+[tool.uv]
+package = false
+# embreex (Intel Embree bindings, pulled via yourdfpy -> trimesh[easy])
+# has no aarch64 wheels. Restrict to x86_64 so ARM64 builds (DGX Spark)
+# can resolve. trimesh works without it (loses Embree-accelerated ray queries).
+override-dependencies = [
+    "embreex; platform_machine == 'x86_64'",
+]
